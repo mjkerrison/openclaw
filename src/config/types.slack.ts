@@ -98,6 +98,14 @@ export type SlackThreadConfig = {
   inheritParent?: boolean;
   /** Maximum number of thread messages to fetch as context when starting a new thread session (default: 20). Set to 0 to disable thread history fetching. */
   initialHistoryLimit?: number;
+  /**
+   * When true, top-level channel messages that activate the bot immediately
+   * create a thread-scoped session (using the message's ts as thread key)
+   * instead of routing through the channel session. Each activation gets its
+   * own isolated session with replies threaded under the triggering message.
+   * Default: false.
+   */
+  threadOnActivation?: boolean;
 };
 
 export type SlackAccountConfig = {

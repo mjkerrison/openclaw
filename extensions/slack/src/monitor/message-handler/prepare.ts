@@ -291,7 +291,17 @@ function resolveSlackRoutingContext(params: {
   // Top-level channel messages must stay on the per-channel session for continuity.
   // Before this fix, every channel message used its own ts as threadId, creating
   // isolated sessions per message (regression from #10686).
-  const roomThreadId = isThreadReply && threadTs ? threadTs : undefined;
+  //
+  // When threadOnActivation is enabled, top-level room messages also get their
+  // own thread session (using the message's ts as thread key). This creates
+  // full session isolation per activation — each channel message gets its own
+  // session with replies threaded under the triggering message.
+  const roomThreadId =
+    isThreadReply && threadTs
+      ? threadTs
+      : ctx.threadOnActivation && !isThreadReply && threadContext.messageTs
+        ? threadContext.messageTs
+        : undefined;
   const canonicalThreadId = isRoomish ? roomThreadId : isThreadReply ? threadTs : autoThreadId;
   const threadKeys = resolveThreadSessionKeys({
     baseSessionKey: route.sessionKey,
