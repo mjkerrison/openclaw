@@ -352,7 +352,7 @@ export async function dispatchPreparedSlackMessage(prepared: PreparedSlackMessag
   let observedReplyDelivery = false;
 
   const deliverNormally = async (payload: ReplyPayload, forcedThreadTs?: string): Promise<void> => {
-    const replyThreadTs = forcedThreadTs ?? replyPlan.nextThreadTs();
+    const replyThreadTs = forcedThreadTs ?? replyPlan.nextThreadTs() ?? usedReplyThreadTs;
     await deliverReplies({
       replies: [payload],
       target: prepared.replyTarget,
@@ -500,7 +500,7 @@ export async function dispatchPreparedSlackMessage(prepared: PreparedSlackMessag
         accountId: account.accountId,
         maxChars: Math.min(ctx.textLimit, SLACK_TEXT_LIMIT),
         resolveThreadTs: () => {
-          const ts = replyPlan.nextThreadTs();
+          const ts = replyPlan.nextThreadTs() ?? usedReplyThreadTs;
           if (ts) {
             usedReplyThreadTs ??= ts;
           }
